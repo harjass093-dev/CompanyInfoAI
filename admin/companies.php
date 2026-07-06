@@ -209,7 +209,8 @@ th{
 
     <div>
         <a class="header-btn" href="dashboard.php">Dashboard</a> |
-        <a class="logout-btn" href="logout.php">Logout</a>
+        <a class="logout-btn" href="logout.php" onclick="return confirm('Are you sure you want to logout?');">
+            Logout</a>
     </div>
 </div>
 

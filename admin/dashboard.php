@@ -237,12 +237,13 @@ $failedLogs = $conn->query("
             border-bottom: 1px solid #eee;
         }
 
-      
-  .pagination-info {
+
+        .pagination-info {
             margin-top: 15px;
             font-size: 13px;
             color: #666;
         }
+
         .logout-btn {
             display: inline-block;
             background: red;
@@ -307,7 +308,9 @@ $failedLogs = $conn->query("
 
             <a href="companies.php" class="header-btn">Companies</a> |
 
-            <a class="logout-btn" href="logout.php">Logout</a>
+            <a class="logout-btn" href="logout.php" onclick="return confirm('Are you sure you want to logout?');">
+                Logout
+            </a>
         </div>
 
     </div>
@@ -368,392 +371,308 @@ $failedLogs = $conn->query("
             </table>
 
             <!-- PAGINATION -->
-            <div class="pagination-info">
-                Showing
-                <strong><?= $offset + 1 ?></strong>
-                -
-                <strong><?= min($offset + $limit, $totalCompanies) ?></strong>
-                of
-                <strong><?= $totalCompanies ?></strong>
-                total records
-            </div>
             <div style="margin-top:20px; text-align:center;">
-
-                <?php if ($page > 1): ?>
-                    <a class="btn view" style="margin-right:10px;"
-                        href="?page=<?= $page - 1 ?>">
-                        Previous
-                    </a>
-                <?php endif; ?>
-
                 <?php
 
-if ($totalPages <= 7) {
 
-    for ($i = 1; $i <= $totalPages; $i++) {
+                if ($page > 1) {
+                    echo "<a class='btn view' style='margin-right:10px;' href='?page=" . ($page - 1) . "&activity_page=$activityPage&failed_page=$failedPage'>Previous</a>";
+                }
 
-        if ($i == $page) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
+                $pages = [];
 
-} else {
+                $pages[] = 1;
 
-    // First page
-    if ($page == 1) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>1</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?page=1'>1</a>";
-    }
+                if ($totalPages >= 2) {
+                    $pages[] = 2;
+                }
 
-    // Second page
-    if ($page == 2) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>2</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?page=2'>2</a>";
-    }
+                for ($i = $page - 1; $i <= $page + 1; $i++) {
+                    if ($i > 2 && $i < $totalPages - 1) {
+                        $pages[] = $i;
+                    }
+                }
 
-    if ($page > 4) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
+                if ($totalPages > 3) {
+                    $pages[] = $totalPages - 1;
+                }
 
-    for ($i = max(3, $page - 1); $i <= min($totalPages - 2, $page + 1); $i++) {
+                if ($totalPages > 2) {
+                    $pages[] = $totalPages;
+                }
 
-        if ($i == $page) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
+                $pages = array_unique($pages);
+                sort($pages);
 
-    if ($page < $totalPages - 3) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
+                $last = 0;
 
-    // Second last
-    if ($totalPages > 2) {
+                foreach ($pages as $p) {
 
-        $i = $totalPages - 1;
+                    if ($last && ($p - $last) > 1) {
+                        echo "<span style='margin:0 8px;'>...</span>";
+                    }
 
-        if ($page == $i) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
+                    if ($p == $page) {
 
-    // Last
-    $i = $totalPages;
+                        echo "<span class='btn active-page' style='margin-right:10px;'>$p</span>";
+                    } else {
 
-    if ($page == $i) {
-        echo "<span class='btn active-page'>$i</span>";
-    } else {
-        echo "<a class='btn view' href='?page=$i'>$i</a>";
-    }
+                        echo "<a class='btn view' style='margin-right:10px;' href='?page=$p&activity_page=$activityPage&failed_page=$failedPage'>$p</a>";
+                    }
 
-}
-?>
+                    $last = $p;
+                }
 
-                <?php if ($page < $totalPages): ?>
-                    <a class="btn view"
-                        href="?page=<?= $page + 1 ?>">
-                        Next
-                    </a>
-                <?php endif; ?>
+                if ($page < $totalPages) {
+                    echo "<a class='btn view' href='?page=" . ($page + 1) . "&activity_page=$activityPage&failed_page=$failedPage'>Next</a>";
+                }
 
+                ?>
             </div>
+</div>
+            <!-- ===== RECENT ACTIVITY WITH PAGINATION ===== -->
+            <div class="activity-card">
 
-        </div>
-
-        <!-- ===== RECENT ACTIVITY WITH PAGINATION ===== -->
-        <div class="activity-card">
-
-            <h3>Recent Activity</h3>
-            <div class="pagination-info">
-                Total Records:
-                <strong><?= $totalActivityLogs ?></strong>
-                |
-                Page:
-                <strong><?= $activityPage ?>/<?= $activityTotalPages ?></strong>
-            </div>
-            <div class="pagination-info">
-                Showing
-                <strong><?= $activityOffset + 1 ?></strong>
-                -
-                <strong><?= min($activityOffset + $limit, $totalActivityLogs) ?></strong>
-                of
-                <strong><?= $totalActivityLogs ?></strong>
-                total requests
-            </div>
-            <table class="activity-table">
-
-                <tr>
-                    <th>SNo.</th>
-                    <th>Domain</th>
-                    <th>Status</th>
-                    <th>Date</th>
-                </tr>
-
-                <?php $sr = $activityOffset + 1; ?>
-                <?php while ($log = $recentLogs->fetch_assoc()): ?>
+                <h3>Recent Activity</h3>
+                <div class="pagination-info">
+                    Total Records:
+                    <strong><?= $totalActivityLogs ?></strong>
+                    |
+                    Page:
+                    <strong><?= $activityPage ?>/<?= $activityTotalPages ?></strong>
+                </div>
+                <div class="pagination-info">
+                    Showing
+                    <strong><?= $activityOffset + 1 ?></strong>
+                    -
+                    <strong><?= min($activityOffset + $limit, $totalActivityLogs) ?></strong>
+                    of
+                    <strong><?= $totalActivityLogs ?></strong>
+                    total requests
+                </div>
+                <table class="activity-table">
 
                     <tr>
-
-                        <td><?= $sr++ ?></td>
-                        <td><?= htmlspecialchars($log['domain']) ?></td>
-
-                        <td>
-
-                            <?php if ($log['status'] === 'success'): ?>
-
-                                <span class="badge-success">
-                                    Success
-                                </span>
-
-                            <?php else: ?>
-
-                                <span class="badge-failed">
-                                    Failed
-                                </span>
-
-                            <?php endif; ?>
-
-                        </td>
-
-                        <td><?= htmlspecialchars($log['created_at']) ?></td>
-
+                        <th>SNo.</th>
+                        <th>Domain</th>
+                        <th>Status</th>
+                        <th>Date</th>
                     </tr>
 
-                <?php endwhile; ?>
+                    <?php $sr = $activityOffset + 1; ?>
+                    <?php while ($log = $recentLogs->fetch_assoc()): ?>
 
-            </table>
+                        <tr>
 
-            <!-- PAGINATION FOR RECENT ACTIVITY -->
-            <div style="margin-top:20px; text-align:center;">
+                            <td><?= $sr++ ?></td>
+                            <td><?= htmlspecialchars($log['domain']) ?></td>
 
-                <?php if ($activityPage > 1): ?>
-                    <a class="btn view" style="margin-right:10px;"
-                        href="?activity_page=<?= $activityPage - 1 ?>">
-                        Previous
-                    </a>
-                <?php endif; ?>
+                            <td>
 
-              <?php
+                                <?php if ($log['status'] === 'success'): ?>
 
-if ($totalPages <= 7) {
+                                    <span class="badge-success">
+                                        Success
+                                    </span>
 
-    for ($i = 1; $i <= $totalPages; $i++) {
+                                <?php else: ?>
 
-        if ($i == $page) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
+                                    <span class="badge-failed">
+                                        Failed
+                                    </span>
 
-} else {
+                                <?php endif; ?>
 
-    // First page
-    if ($page == 1) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>1</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?page=1'>1</a>";
-    }
+                            </td>
 
-    // Second page
-    if ($page == 2) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>2</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?page=2'>2</a>";
-    }
+                            <td><?= htmlspecialchars($log['created_at']) ?></td>
 
-    if ($page > 4) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
+                        </tr>
 
-    for ($i = max(3, $page - 1); $i <= min($totalPages - 2, $page + 1); $i++) {
+                    <?php endwhile; ?>
 
-        if ($i == $page) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
+                </table>
 
-    if ($page < $totalPages - 3) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
-
-    // Second last
-    if ($totalPages > 2) {
-
-        $i = $totalPages - 1;
-
-        if ($page == $i) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?page=$i'>$i</a>";
-        }
-    }
-
-    // Last
-    $i = $totalPages;
-
-    if ($page == $i) {
-        echo "<span class='btn active-page'>$i</span>";
-    } else {
-        echo "<a class='btn view' href='?page=$i'>$i</a>";
-    }
-
-}
-?>
-
-                <?php if ($activityPage < $activityTotalPages): ?>
-                    <a class="btn view"
-                        href="?activity_page=<?= $activityPage + 1 ?>">
-                        Next
-                    </a>
-                <?php endif; ?>
-            </div>
-        </div>
-
-        <!-- ===== RECENT FAILED REQUESTS WITH PAGINATION ===== -->
-        <div class="failed-card">
-
-            <h3>Recent Failed Requests</h3>
-            <div class="pagination-info">
-                Total Records:
-                <strong><?= $totalFailedLogs ?></strong>
-                |
-                Page:
-                <strong><?= $failedPage ?>/<?= $failedTotalPages ?></strong>
-            </div>
-            <div class="pagination-info">
-                Showing
-                <strong><?= $failedOffset + 1 ?></strong>
-                -
-                <strong><?= min($failedOffset + $limit, $totalFailedLogs) ?></strong>
-                of
-                <strong><?= $totalFailedLogs ?></strong>
-                total failed requests
-            </div>
-            <?php if ($totalFailedLogs > 0): ?>
-
-                <?php $sr = $failedOffset + 1; ?>
-                <?php while ($failed = $failedLogs->fetch_assoc()): ?>
-
-                    <div class="failed-item">
-
-                        <strong>
-                            <?= $sr++ ?> . <?= htmlspecialchars($failed['domain']) ?>
-                        </strong>
-
-                        <br>
-
-                        <small>
-                            <?= htmlspecialchars($failed['created_at']) ?>
-                        </small>
-
-                    </div>
-
-                <?php endwhile; ?>
-
-                <!-- PAGINATION FOR FAILED REQUESTS -->
+                <!-- PAGINATION FOR RECENT ACTIVITY -->
                 <div style="margin-top:20px; text-align:center;">
-
-                    <?php if ($failedPage > 1): ?>
+                    <?php if ($activityPage > 1): ?>
                         <a class="btn view" style="margin-right:10px;"
-                            href="?failed_page=<?= $failedPage - 1 ?>">
+                            href="?page=<?= $page ?>&activity_page=<?= $activityPage - 1 ?>&failed_page=<?= $failedPage ?>">
                             Previous
                         </a>
                     <?php endif; ?>
 
                     <?php
-if ($failedTotalPages <= 7) {
 
-    for ($i = 1; $i <= $failedTotalPages; $i++) {
+                    $pages = [];
 
-        if ($i == $failedPage) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?failed_page=$i'>$i</a>";
-        }
-    }
+                    $pages[] = 1;
 
-} else {
+                    if ($activityTotalPages >= 2)
+                        $pages[] = 2;
 
-    if ($failedPage == 1) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>1</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?failed_page=1'>1</a>";
-    }
+                    for ($i = $activityPage - 1; $i <= $activityPage + 1; $i++) {
+                        if ($i > 2 && $i < $activityTotalPages - 1)
+                            $pages[] = $i;
+                    }
 
-    if ($failedPage == 2) {
-        echo "<span class='btn active-page' style='margin-right:10px;'>2</span>";
-    } else {
-        echo "<a class='btn view' style='margin-right:10px;' href='?failed_page=2'>2</a>";
-    }
+                    if ($activityTotalPages > 3)
+                        $pages[] = $activityTotalPages - 1;
 
-    if ($failedPage > 4) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
+                    if ($activityTotalPages > 2)
+                        $pages[] = $activityTotalPages;
 
-    for ($i = max(3, $failedPage - 1); $i <= min($failedTotalPages - 2, $failedPage + 1); $i++) {
+                    $pages = array_unique($pages);
+                    sort($pages);
 
-        if ($i == $failedPage) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?failed_page=$i'>$i</a>";
-        }
-    }
+                    $last = 0;
 
-    if ($failedPage < $failedTotalPages - 3) {
-        echo "<span style='margin:0 8px;'>...</span>";
-    }
+                    foreach ($pages as $p) {
 
-    if ($failedTotalPages > 2) {
+                        if ($last && ($p - $last) > 1)
+                            echo "<span style='margin:0 8px;'>...</span>";
 
-        $i = $failedTotalPages - 1;
+                        if ($p == $activityPage) {
 
-        if ($failedPage == $i) {
-            echo "<span class='btn active-page' style='margin-right:10px;'>$i</span>";
-        } else {
-            echo "<a class='btn view' style='margin-right:10px;' href='?failed_page=$i'>$i</a>";
-        }
-    }
+                            echo "<span class='btn active-page' style='margin-right:10px;'>$p</span>";
+                        } else {
 
-    $i = $failedTotalPages;
+                            echo "<a class='btn view' style='margin-right:10px;' href='?page=$page&activity_page=$p&failed_page=$failedPage'>$p</a>";
+                        }
 
-    if ($failedPage == $i) {
-        echo "<span class='btn active-page'>$i</span>";
-    } else {
-        echo "<a class='btn view' href='?failed_page=$i'>$i</a>";
-    }
+                        $last = $p;
+                    }
 
-}
-?>
+                    ?>
 
-                    <?php if ($failedPage < $failedTotalPages): ?>
+                    <?php if ($activityPage < $activityTotalPages): ?>
+
                         <a class="btn view"
-                            href="?failed_page=<?= $failedPage + 1 ?>">
+                            href="?page=<?= $page ?>&activity_page=<?= $activityPage + 1 ?>&failed_page=<?= $failedPage ?>">
                             Next
                         </a>
+
                     <?php endif; ?>
 
                 </div>
+            </div>
 
-            <?php else: ?>
+            <!-- ===== RECENT FAILED REQUESTS WITH PAGINATION ===== -->
+            <div class="failed-card">
 
-                <div class="failed-item" style="text-align:center; color:#666;">
-                    No records available.
+                <h3>Recent Failed Requests</h3>
+                <div class="pagination-info">
+                    Total Records:
+                    <strong><?= $totalFailedLogs ?></strong>
+                    |
+                    Page:
+                    <strong><?= $failedPage ?>/<?= $failedTotalPages ?></strong>
                 </div>
+                <div class="pagination-info">
+                    Showing
+                    <strong><?= $failedOffset + 1 ?></strong>
+                    -
+                    <strong><?= min($failedOffset + $limit, $totalFailedLogs) ?></strong>
+                    of
+                    <strong><?= $totalFailedLogs ?></strong>
+                    total failed requests
+                </div>
+                <?php if ($totalFailedLogs > 0): ?>
 
-            <?php endif; ?>
+                    <?php $sr = $failedOffset + 1; ?>
+                    <?php while ($failed = $failedLogs->fetch_assoc()): ?>
 
+                        <div class="failed-item">
+
+                            <strong>
+                                <?= $sr++ ?> . <?= htmlspecialchars($failed['domain']) ?>
+                            </strong>
+
+                            <br>
+
+                            <small>
+                                <?= htmlspecialchars($failed['created_at']) ?>
+                            </small>
+
+                        </div>
+
+                    <?php endwhile; ?>
+
+                    <!-- PAGINATION FOR FAILED REQUESTS -->
+                    <div style="margin-top:20px; text-align:center;">
+                        <?php if ($failedPage > 1): ?>
+
+                            <a class="btn view" style="margin-right:10px;"
+                                href="?page=<?= $page ?>&activity_page=<?= $activityPage ?>&failed_page=<?= $failedPage - 1 ?>">
+                                Previous
+                            </a>
+
+                        <?php endif; ?>
+
+                        <?php
+
+                        $pages = [];
+
+                        $pages[] = 1;
+
+                        if ($failedTotalPages >= 2)
+                            $pages[] = 2;
+
+                        for ($i = $failedPage - 1; $i <= $failedPage + 1; $i++) {
+                            if ($i > 2 && $i < $failedTotalPages - 1)
+                                $pages[] = $i;
+                        }
+
+                        if ($failedTotalPages > 3)
+                            $pages[] = $failedTotalPages - 1;
+
+                        if ($failedTotalPages > 2)
+                            $pages[] = $failedTotalPages;
+
+                        $pages = array_unique($pages);
+                        sort($pages);
+
+                        $last = 0;
+
+                        foreach ($pages as $p) {
+
+                            if ($last && ($p - $last) > 1)
+                                echo "<span style='margin:0 8px;'>...</span>";
+
+                            if ($p == $failedPage) {
+
+                                echo "<span class='btn active-page' style='margin-right:10px;'>$p</span>";
+                            } else {
+
+                                echo "<a class='btn view' style='margin-right:10px;' href='?page=$page&activity_page=$activityPage&failed_page=$p'>$p</a>";
+                            }
+
+                            $last = $p;
+                        }
+
+                        ?>
+
+                        <?php if ($failedPage < $failedTotalPages): ?>
+
+                            <a class="btn view"
+                                href="?page=<?= $page ?>&activity_page=<?= $activityPage ?>&failed_page=<?= $failedPage + 1 ?>">
+                                Next
+                            </a>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="failed-item" style="text-align:center; color:#666;">
+                        No records available.
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
         </div>
-    </div>
 
 </body>
 
